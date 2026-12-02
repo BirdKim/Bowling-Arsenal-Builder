@@ -1,7 +1,6 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Sparkles } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
-import BALLS from "./data/balls.json";
 import { scoreBall } from "./lib/ScoreBall.js";
 import { METRIC_LABELS, LINE_COLORS } from "./lib/constants.js";
 import { BallCard } from "./components/BallCard.jsx";
@@ -11,6 +10,8 @@ import { ArsenalAdvisor } from "./components/ArsenalAdvisor.jsx";
 import BallRequestForm from "./components/BallRequestForm.jsx";
 
 export default function App() {
+  const [balls, setBalls] = useState([]);
+  const [catalogState, setCatalogState] = useState("loading");
   const [query, setQuery] = useState("");
   const [brand, setBrand] = useState("All");
   const [selected, setSelected] = useState([]);
@@ -18,9 +19,29 @@ export default function App() {
   const [showBallRequestPage, setShowBallRequestPage] = useState(false);
   const [showAdvisorPanel, setShowAdvisorPanel] = useState(false);
 
-  const brands = useMemo(() => ["All", ...Array.from(new Set(BALLS.map(b => b.brand))).sort()], []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/balls")
+      .then(response => {
+        if (!response.ok) throw new Error("Catalog request failed");
+        return response.json();
+      })
+      .then(data => {
+        if (!Array.isArray(data)) throw new Error("Catalog response was invalid");
+        if (active) {
+          setBalls(data);
+          setCatalogState("ready");
+        }
+      })
+      .catch(() => {
+        if (active) setCatalogState("error");
+      });
+    return () => { active = false; };
+  }, []);
 
-  const scored = useMemo(() => BALLS.map(b => ({ ball: b, scores: scoreBall(b) })), []);
+  const brands = useMemo(() => ["All", ...Array.from(new Set(balls.map(b => b.brand))).sort()], [balls]);
+
+  const scored = useMemo(() => balls.map(b => ({ ball: b, scores: scoreBall(b) })), [balls]);
 
   const filtered = useMemo(() => {
     return scored.filter(({ ball }) => {
@@ -83,7 +104,7 @@ export default function App() {
           Ball Motion Explorer
         </h1>
         <p style={{ color: "#9C8F76", fontSize: 13, marginTop: 6, maxWidth: 640, lineHeight: 1.5 }}>
-          142 balls across 9 brands, scored on RG, differential, intermediate differential, coverstock type, and factory finish only —
+          {balls.length} balls across {Math.max(0, brands.length - 1)} brands, scored on RG, differential, intermediate differential, coverstock type, and factory finish only —
           normalized to 0–100 under a fixed benchmark layout and house-shot assumption. No proprietary cover formulas are ranked.
         </p>
       </header>
@@ -118,7 +139,7 @@ export default function App() {
             </button>
           </div>
           <ArsenalAdvisor
-            balls={BALLS}
+            balls={balls}
             selected={selected}
             onAdd={toggle}
             onReplace={replaceBall}
@@ -228,6 +249,8 @@ export default function App() {
       <div style={{
         display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(270px, 1fr))", gap: 14,
       }}>
+        {catalogState === "loading" && <p>Loading ball catalog…</p>}
+        {catalogState === "error" && <p role="alert">Unable to load the ball catalog. Check the Supabase server configuration and try again.</p>}
         {filtered.map(({ ball, scores }) => {
           const idx = selected.findIndex(b => b.ball_name === ball.ball_name && b.brand === ball.brand);
           return (

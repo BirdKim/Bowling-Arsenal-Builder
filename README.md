@@ -35,8 +35,6 @@ src/
 │   ├── ComparisonPanel.jsx
 │   ├── ArsenalAdvisor.jsx
 │   └── FilterBar.jsx
-├── data/
-│   └── balls.json
 ├── index.css
 ├── lib/
 │   ├── ScoreBall.js
@@ -47,7 +45,7 @@ src/
 
 ## Data and scoring
 
-The ball catalog lives in [src/data/balls.json](src/data/balls.json). Each ball includes specs such as RG, differential, intermediate differential, finish grit, and coverstock type. Finish values were normalized where needed, including Polish as roughly 4000 grit, Reacta Gloss as roughly 5000 grit, and Compound as roughly 3000 grit.
+The live ball catalog is read from the `public.balls` table in Supabase through the server-side `/api/balls` endpoint. `src/data/balls.json` remains in the repository as the original dataset and reference, but the app no longer imports it at runtime. Each record includes specs such as RG, differential, intermediate differential, finish grit, and coverstock type. Finish values were normalized where needed, including Polish as roughly 4000 grit, Reacta Gloss as roughly 5000 grit, and Compound as roughly 3000 grit.
 The scoring logic in [src/lib/ScoreBall.js](src/lib/ScoreBall.js) normalizes the values and converts them into motion scores for the comparison view.
 
 ## Development
@@ -57,6 +55,13 @@ Install dependencies:
 ```bash
 npm install
 ```
+
+```env
+SUPABASE_URL=https://lenkzezqnvqxerswtyru.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
+
+The server reads the `balls` table through Supabase's REST API. Keep the service role key server-side; do not prefix it with `VITE_` or expose it to browser code. For deployment, set both values as server environment variables in the hosting provider. The `/api/balls` handler is included for Vercel deployments; local development uses Vite middleware.
 
 Start the local dev server:
 
@@ -68,8 +73,6 @@ npm run dev
 
 The AI recommendation endpoint is available while running the Vite development server and as a Vercel serverless function in production. Copy `.env.example` to `.env`, then add your Anthropic API key:
 
-```env
-ANTHROPIC_API_KEY=your_key_here
 ```
 
 Keep this key server-side. Do not use a `VITE_` prefix or commit the `.env` file.
