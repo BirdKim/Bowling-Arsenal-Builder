@@ -49,8 +49,6 @@ src/
 │   ├── Bar.jsx
 │   ├── ComparisonPanel.jsx
 │   └── FilterBar.jsx
-├── data/
-│   └── balls.json
 ├── index.css
 ├── lib/
 │   ├── ScoreBall.js
@@ -61,7 +59,8 @@ src/
 
 ## Data and Scoring
 
-The ball catalog lives in [src/data/balls.json](src/data/balls.json). Each ball includes specs such as RG, differential, intermediate differential, finish grit, and coverstock type. Finish values were normalized where needed, including Polish as roughly 4000 grit, Reacta Gloss as roughly 5000 grit, and Compound as roughly 3000 grit.
+The live ball catalog is read from the `public.balls` table in Supabase through the server-side `/api/balls` endpoint. Each record includes specs such as RG, differential, intermediate differential, finish grit, and coverstock type. Finish values were normalized where needed, including Polish as roughly 4000 grit, Reacta Gloss as roughly 5000 grit, and Compound as roughly 3000 grit.
+The scoring logic in [src/lib/ScoreBall.js](src/lib/ScoreBall.js) normalizes the values and converts them into motion scores for the comparison view.
 
 The scoring logic in [src/lib/ScoreBall.js](src/lib/ScoreBall.js) normalizes those values and converts them into motion scores for the comparison view.
 
@@ -72,6 +71,13 @@ Install dependencies:
 ```bash
 npm install
 ```
+
+```env
+SUPABASE_URL=https://lenkzezqnvqxerswtyru.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
+
+The server reads the `balls` table through Supabase's REST API. Keep the service role key server-side; do not prefix it with `VITE_` or expose it to browser code. For deployment, set both values as server environment variables in the hosting provider. The `/api/balls` handler is included for Vercel deployments; local development uses Vite middleware.
 
 Start the local dev server:
 

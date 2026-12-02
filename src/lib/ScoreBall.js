@@ -1,5 +1,3 @@
-import balls from '../data/balls.json'
-
 export const RG_MIN = 2.46, RG_MAX = 2.57;
 export const DIFF_MIN = 0.025, DIFF_MAX = 0.065;
 export const MASS_BIAS_MIN = 0.0, MASS_BIAS_MAX = 0.03;
