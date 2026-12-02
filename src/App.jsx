@@ -57,7 +57,7 @@ export default function App() {
     setSelected(prev => {
       const exists = prev.find(b => b.ball_name === ball.ball_name && b.brand === ball.brand);
       if (exists) return prev.filter(b => !(b.ball_name === ball.ball_name && b.brand === ball.brand));
-      if (prev.length >= 6) return prev;
+      if (prev.length >= 10) return prev;
       return [...prev, ball];
     });
   }
@@ -97,11 +97,8 @@ export default function App() {
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
 
       <header style={{ marginBottom: 22 }}>
-        <div style={{ fontSize: 11, letterSpacing: 3, color: "#C9A45C", textTransform: "uppercase", marginBottom: 6 }}>
-          Published-Spec Motion Model
-        </div>
         <h1 style={{ fontFamily: "'Oswald', sans-serif", fontWeight: 600, fontSize: 34, margin: 0, color: "#F5EEDD" }}>
-          Ball Motion Explorer
+          Build Your Arsenal
         </h1>
         <p style={{ color: "#9C8F76", fontSize: 13, marginTop: 6, maxWidth: 640, lineHeight: 1.5 }}>
           {balls.length} balls across {Math.max(0, brands.length - 1)} brands, scored on RG, differential, intermediate differential, coverstock type, and factory finish only —
@@ -259,6 +256,8 @@ export default function App() {
           );
         })}
       </div>
+      <Analytics />
+      <SpeedInsights />
     </div>
   );
 }
